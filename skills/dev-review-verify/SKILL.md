@@ -2,10 +2,13 @@
 name: dev-review-verify
 description: >-
   Use when a code, DEMO, file-conversion, GUI, bat, or crawler change needs a
-  closing review and a real LIVE check before anyone calls it done. Triggers:
-  收尾验收, LIVE 验收, 实跑, review verify, "看起来不对", 交付物验收.
-  Do not use for planning a new feature, or for handoff prose alone
-  (use dev-process-handoff). Passing pytest or sync is not the finish line.
+  closing review and a real LIVE check before anyone calls it done, or when
+  planning how far offline regression (contract tests, DOM fixtures, golden
+  configs) can shrink that LIVE. Triggers: 收尾验收, LIVE 验收, 实跑,
+  review verify, "看起来不对", 交付物验收, 离线回归, 不跑真实环境, 流程卡,
+  多站点回归. Do not use for planning a new feature, or for handoff prose
+  alone (use dev-process-handoff). Passing pytest or sync is not the finish
+  line.
 ---
 
 # 开发收尾：强制 REVIEW + **最后 LIVE 验收**
@@ -29,6 +32,23 @@ description: >-
 - 步骤 1–3 代替不了步骤 4。exit 0、pytest、sync 只说明进程或同步没报错，不说明产物在真实路径上能用。
 - 归类探针 txt、函数断言、`SYNC_OK`、交付物源码里出现新字符串，都还不是 LIVE：这些检查没有打开本次新产物。
 - 未做 LIVE 时，结论只能是 **未验收完成**。先写「已完成」再补「LIVE：未做」，会把未验收说成已通过。
+
+## 离线回归：把 LIVE 缩小，不是取消
+
+用户问「能不能不跑真实环境」「流程这么多怎么回归」「别的网站也能用吗」时，按下面两篇回答和落地，不要另起一套说法：
+
+| 问题 | 读 |
+| --- | --- |
+| 不连真实环境能测到哪、什么时候必须 LIVE | [references/offline-regression-pyramid.md](references/offline-regression-pyramid.md)（契约回归 / 协议回归 / 分级门禁） |
+| 多流程、多站点怎么抽象成一套 | [references/workflow-and-site-abstraction.md](references/workflow-and-site-abstraction.md)（四层模型、流程卡、站点包） |
+| 登记一条流程 | [templates/workflow-card.md](templates/workflow-card.md)；项目实例放本机 `references/projects/<代号>/workflows-index.md` |
+| 录 DOM 切片、写假适配器 | `drission-crawler` 的 `references/offline-fixtures.md` |
+
+硬性：
+
+- 离线回归全绿只能写成「离线回归通过」，不能写成 LIVE / 实页通过；收工顺序不变，**最后仍是 LIVE**。
+- 门禁表决定 LIVE 的范围：只改业务规则可只跑该流程的 `live_smoke`；动 locator、等待、iframe 或发版，受影响流程必须各跑一条。
+- 每次真实环境暴露的问题，修完要补一条离线复现（含「坏形状」样本），再用原样例 LIVE 收口。
 
 ## LIVE 配方卡：有本机卡就直接跑，没有卡再按仓库约定
 

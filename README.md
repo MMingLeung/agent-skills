@@ -41,6 +41,7 @@ Copy-Item -Recurse skills\<name> $HOME\.cursor\skills\<name>
 
 | 场景 | 技能 | 常用说法 |
 | --- | --- | --- |
+| 监管网 / IPM 九 TAB 先定路由再动手 | [`ipm-regulatory-router`](skills/ipm-regulatory-router/) | 「先走监管网总台，再叠领域技能。」 |
 | 动手开发前先把口头需求整理清楚 | [`demo-kickoff-card`](skills/demo-kickoff-card/) | 「先整理成一页，暂不写代码。」 |
 | 按步骤操作浏览器页面并回读结果 | [`drission-crawler`](skills/drission-crawler/) | 「用浏览器把列表抓下来。」 |
 | 提供 Windows 双击启动方式 | [`windows-gui-bat-launcher`](skills/windows-gui-bat-launcher/) | 「双击后等待窗口就绪再退出提示框。」 |
@@ -54,22 +55,24 @@ Copy-Item -Recurse skills\<name> $HOME\.cursor\skills\<name>
 
 | 技能 | 作用 |
 | --- | --- |
+| [`ipm-regulatory-router`](skills/ipm-regulatory-router/) | 监管网 / IPM 九 TAB 总台路由：读哪份专题、叠哪个领域 Skill、跑哪张 LIVE、是否 sync；含 CONFIG 短契约。 |
 | [`demo-kickoff-card`](skills/demo-kickoff-card/) | 需求整理卡：动手开发前，将口头需求整理为「背景、输入输出、决策与禁止事项、成功标准」四块内容的一页清单。 |
 | [`drission-crawler`](skills/drission-crawler/) | 基于 DrissionPage 编排真实浏览器操作：等待页面稳定、定位与点击、回读结果；失败时保留证据。含广东省招标投标监管网（gd-zbtb）规则包。 |
 | [`windows-gui-bat-launcher`](skills/windows-gui-bat-launcher/) | Windows 下以 bat 启动桌面程序：提示等待，窗口就绪后自动关闭提示框。 |
 | [`government-service-design`](skills/government-service-design/) | 政务及企业内部后台界面约定：白底浅灰、表单表格与查询办理优先、文案简短。未指定颜色时主按钮默认 `#0A4CB5`。 |
-| [`work-doc-writer`](skills/work-doc-writer/) | 对照程序源码编写操作手册、技术说明或成果报告（Word），截图可加标注。 |
+| [`work-doc-writer`](skills/work-doc-writer/) | 对照程序源码编写操作手册、技术说明或成果报告（Word），截图可加标注；也可写弹窗 / GUI 文案或按同一口吻改写短文。 |
 | [`word-thesis-format`](skills/word-thesis-format/) | 按固定版式规范毕业论文 Word（如 A4、页边距 25 mm、正文小四宋体等）。 |
-| [`dev-review-verify`](skills/dev-review-verify/) | 收工核对：在真实环境打开本次产物再验收；单测通过不能代替实机核对。 |
+| [`dev-review-verify`](skills/dev-review-verify/) | 收工核对：在真实环境打开本次产物再验收；单测通过不能代替实机核对。另含离线回归三件套与流程卡模板，用来缩小 LIVE 范围，不替代 LIVE。 |
 | [`dev-process-handoff`](skills/dev-process-handoff/) | 交接说明：行为、接口、默认值或验收标准变更时，写入变更摘要、依据文档与完成标准。 |
 
 ## 🗺️ 推荐使用路径
 
-多数交付任务按下列顺序推进：先整理需求，再按场景选用实现类技能，随后在真实环境核对，行为有变更则更新交接说明。
+多数交付任务按下列顺序推进：先整理需求，再按场景选用实现类技能，随后在真实环境核对，行为有变更则更新交接说明。监管网 / IPM 任务先走 `ipm-regulatory-router`。
 
 ```mermaid
 flowchart LR
-  kickoff["demo-kickoff-card<br/>需求整理"] --> build["按场景选用实现技能"]
+  router["ipm-regulatory-router<br/>监管网总台"] --> kickoff["demo-kickoff-card<br/>需求整理"]
+  kickoff --> build["按场景选用实现技能"]
   build --> review["dev-review-verify<br/>真实环境核对"]
   review --> handoff["dev-process-handoff<br/>交接说明"]
 ```
@@ -103,7 +106,9 @@ flowchart LR
 - 不提交 `output/`、真实截图、`.env`、Cookie
 - 新站点按 [`templates/site-pack-template.md`](skills/drission-crawler/templates/site-pack-template.md) 建包，并更新本页技能表
 - 项目级验收备忘仅保留在本机；入库仅含 [`README.md`](skills/dev-review-verify/references/projects/README.md) 与 [`_template/`](skills/dev-review-verify/references/projects/_template/)
+- 流程卡结构见 [`workflow-and-site-abstraction.md`](skills/dev-review-verify/references/workflow-and-site-abstraction.md)；项目实例写本机 `projects/<代号>/workflows-index.md`；DOM 切片等 fixture 脱敏后放业务仓 `tests/fixtures/`，不放本仓库
 - 各技能含 `evals/evals.json`（约 3 条应触发、2 条不应触发），供回归核对
+- 本机建议用目录联接让 `~/.cursor/skills/<name>` 指向本仓库 `skills/<name>`，改一处即生效
 
 ## ⚠️ 许可与注意事项
 

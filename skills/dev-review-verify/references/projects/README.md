@@ -14,6 +14,7 @@ references/projects/
 ├─ INDEX.md           本机项目包索引（不入库）
 └─ <代号>/            某项目的包（不入库）
    ├─ live-recipes.md 配方卡
+   ├─ workflows-index.md 流程卡索引（多流程项目建议有）；结构见 [../workflow-and-site-abstraction.md](../workflow-and-site-abstraction.md)
    └─ delivery.md     交付包、sync 命令、资源检查参数（有交付包时）；路径通例见上一级 [../delivery-layout.md](../delivery-layout.md)
 ```
 

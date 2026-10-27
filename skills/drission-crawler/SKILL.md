@@ -83,6 +83,7 @@ description: >-
 | 多 TAB / 侧栏卡片 / 右侧表单 / loading 判定 / 多条记录循环 | 再加 [ready-signals.md](references/ready-signals.md) |
 | 接管已开浏览器（9222）、CONFIG 结束后二次连接 | [live-browser-9222.md](references/live-browser-9222.md) |
 | 写失败日志、DOM 快照、截图 | [failure-evidence.md](references/failure-evidence.md) |
+| 不连真实站点做回归：假适配器、录 DOM 切片 | [offline-fixtures.md](references/offline-fixtures.md)；门禁与收工口径见 `dev-review-verify` |
 | 具体站点 | 通用规则之后再读 `references/sites/<站点>/`，见 [sites/README.md](references/sites/README.md) |
 
 ### 站点包索引
@@ -111,6 +112,7 @@ description: >-
 | 第 2 个项目搜索框空、列表未过滤 | SOP-I（每轮写框/点查询前重取 `trading-info` iframe） |
 | 详情入口侧栏长期「…招标文件」导致落地超时 | SOP-H（入口只等 TAB + 侧栏稳定；业务字段以目标 TAB 右侧表单为准） |
 | 只需台账登记表却在遍历全部 TAB | SOP-J（列表 √× + 仅合同 TAB） |
+| 同一单位多标段配错 / 核对弹窗大量「中标人名称不一致」 | [locator.md](references/sites/gd-zbtb/locator.md)「中标候选人表」：隐藏标段列表不得按下标挂行 |
 
 SOP-A～K 一览：A iframe 重取 · B 只采实际 TAB · C 切 TAB 内容信号 · D 侧栏 locator · E 列表 vs 详情 · F handoff 二次连接 · G 9222 验收 · H 三层就绪 · I 每轮重取 iframe · J 台账轻量采集 · K 假 loading。
 

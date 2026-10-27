@@ -51,6 +51,17 @@
         "不把纯格式化当成必须 LIVE 的行为变更",
         "不伪造已验收"
       ]
+    },
+    {
+      "id": 6,
+      "should_trigger": true,
+      "prompt": "监管网有很多录入流程，别的网站流程也不一样。有没有办法不跑真实环境也能做回归？",
+      "expected_output": "按离线回归三件套和四层模型回答：契约回归、协议回归、分级门禁；流程用流程卡，站点用站点包。离线不能替代 LIVE，只能把 LIVE 缩到每条流程一条冒烟。",
+      "assertions": [
+        "引用 offline-regression-pyramid 与 workflow-and-site-abstraction",
+        "说明离线全绿不能写成 LIVE 通过",
+        "给出改 locator / 发版时必须 LIVE 的门禁"
+      ]
     }
   ]
 }
