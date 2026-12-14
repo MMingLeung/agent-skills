@@ -62,6 +62,17 @@
         "说明离线全绿不能写成 LIVE 通过",
         "给出改 locator / 发版时必须 LIVE 的门禁"
       ]
+    },
+    {
+      "id": 7,
+      "should_trigger": true,
+      "prompt": "Tab 里加了三步引导，LIVE 脚本 exit 0 且 tip 文案非空。可以收工吗？",
+      "expected_output": "不能。改 GUI 控件必须过 gui-control-live-gate：主表单裁图 + Read 看叠字/错位；exit 0 和 tip 非空不算布局通过。",
+      "assertions": [
+        "要求 Read 主表单裁图",
+        "明确 exit 0 / tip 非空不能代替控件布局验收",
+        "指向 gui-control-live-gate 或叠字/错位清单"
+      ]
     }
   ]
 }

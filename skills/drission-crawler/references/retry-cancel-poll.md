@@ -13,6 +13,7 @@
 | `ElementNotFoundError` / `NoneElement`，页面已稳定 | scope 或 locator 错 | 停止重试，记录候选证据，回到定位 |
 | `CanNotClickError`、`is_covered=True` | 被遮挡 | `wait.not_covered` / 关闭遮罩后重试，不做 JS 强点 |
 | `WaitTimeoutError` 但业务信号部分出现 | 就绪判定过严 | 按 ready-signals 分层重判，不加长盲等 |
+| 面板已 visible，下一步仍失败 / 年月读空 | 只等壳不等子信号 | [element-stability-wait.md](element-stability-wait.md) 连续稳态；CONFIG 拆 wait 步 |
 | `TargetNotFoundError`、`BrowserConnectError` | 连接/tab 失效 | 重新 `get_tab(url=…)` 或重连 9222，见 live-browser-9222 |
 | 业务字段明确为空 | 数据侧问题 | 进入记录回退或人工核验，不重复点击 |
 | 保存 / 提交 / 发布等非幂等动作失败 | 非幂等 | 除非有明确幂等契约，不自动重复 |

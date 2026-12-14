@@ -33,7 +33,7 @@
 | 台账截图 | 列表窗口图在点绿格**前**；合同窗口图在 SOP-H 层 3 就绪**后** |
 
 列表/详情易混：详情也可能有搜索框。须用 `platform-detail` / 详情 TAB / 列表绿格综合判断。  
-切 TAB、只采实际 TAB、handoff、**三层就绪 / 多项目 iframe / 假 loading**：站点细节见 [sop-detail-tab-refresh.md](sop-detail-tab-refresh.md) SOP-B～K，通用方法见 [ready-signals.md](../../ready-signals.md)。
+切 TAB、只采实际 TAB、handoff、**三层就绪 / 多项目 iframe / 假 loading / 重复 enter**：站点细节见 [sop-detail-tab-refresh.md](sop-detail-tab-refresh.md) SOP-B～L，通用方法见 [ready-signals.md](../../ready-signals.md)。
 
 ## 就绪信号（对应 ready-signals 三层，9222 实证 2026-09-07～09-08）
 

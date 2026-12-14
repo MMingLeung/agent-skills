@@ -73,7 +73,7 @@ def main():
         return f"第{n + offset}行"
 
     profile = meta.get("profile", "manual")
-    for key in ("title",) + (("versions",) if profile != "report" else ()):
+    for key in ("title",) + (("versions",) if profile not in {"report", "copy"} else ()):
         if not meta.get(key):
             errors.append(f"文件头缺少 {key}")
 

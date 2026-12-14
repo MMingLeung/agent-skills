@@ -153,10 +153,93 @@ def test_build_docx_missing_image_fails(tmp_path):
     assert not (tmp_path / "manual.docx").exists()
 
 
-@pytest.mark.parametrize("name", ["manual.md", "spec.md", "report.md"])
+@pytest.mark.parametrize("name", ["manual.md", "spec.md", "report.md", "copy.md"])
 def test_templates_have_valid_front_matter(name):
     import yaml
     text = (SCRIPTS.parent / "templates" / name).read_text(encoding="utf-8")
     meta = yaml.safe_load(text.split("---", 2)[1])
-    assert meta["profile"] in {"manual", "spec", "report"}
+    assert meta["profile"] in {"manual", "spec", "report", "copy"}
     assert meta["title"]
+
+
+def test_verify_annotation_passes_after_apply(tmp_path):
+    make_png(tmp_path / "a.png", size=(400, 300))
+    spec = {
+        "source_dir": ".",
+        "output_dir": "annotated",
+        "shots": [
+            {
+                "file": "a.png",
+                "id": "1-1",
+                "line_width": 3,
+                "marks": [
+                    {
+                        "box": [40, 40, 200, 120],
+                        "label": "1、点这里",
+                        "inside_roi": [50, 50, 180, 100],
+                    }
+                ],
+            }
+        ],
+    }
+    (tmp_path / "shots.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    assert run("annotate.py", "apply", tmp_path / "shots.json", cwd=tmp_path).returncode == 0
+    res = run("verify_annotation.py", tmp_path / "shots.json", "--id", "1-1", cwd=tmp_path)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "failed=0" in res.stdout
+
+
+def test_verify_annotation_fails_when_inside_roi_outside_box(tmp_path):
+    make_png(tmp_path / "a.png", size=(400, 300))
+    spec = {
+        "source_dir": ".",
+        "output_dir": "annotated",
+        "shots": [
+            {
+                "file": "a.png",
+                "id": "1-1",
+                "line_width": 3,
+                "marks": [
+                    {
+                        "box": [40, 40, 200, 120],
+                        "label": "1",
+                        "inside_roi": [10, 10, 30, 30],
+                    }
+                ],
+            }
+        ],
+    }
+    (tmp_path / "shots.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    assert run("annotate.py", "apply", tmp_path / "shots.json", cwd=tmp_path).returncode == 0
+    res = run("verify_annotation.py", tmp_path / "shots.json", cwd=tmp_path)
+    assert res.returncode == 1
+    assert "不在 box" in res.stdout
+
+
+def test_replace_docx_image_dry_run(tmp_path):
+    from docx import Document as Doc
+
+    make_png(tmp_path / "annotated" / "1-1.png", size=(200, 100))
+    make_png(tmp_path / "old.png", size=(200, 100), color="gray")
+    doc = Doc()
+    doc.add_picture(str(tmp_path / "old.png"))
+    docx_path = tmp_path / "m.docx"
+    doc.save(docx_path)
+    spec = {
+        "output_dir": "annotated",
+        "shots": [{"file": "x.png", "id": "1-1", "marks": [{"box": [1, 1, 2, 2]}]}],
+    }
+    shots = tmp_path / "shots.json"
+    shots.write_text(json.dumps(spec), encoding="utf-8")
+    res = run(
+        "replace_docx_image.py",
+        docx_path,
+        "--from-shots",
+        shots,
+        "--id",
+        "1-1",
+        "--dry-run",
+        cwd=tmp_path,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "DRY_RUN" in res.stdout

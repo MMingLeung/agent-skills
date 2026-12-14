@@ -33,7 +33,8 @@ ele                             元素
 - 每次动作前确认在 `tab` 还是某个 `frame`，以及是否在 modal/form 内。
 - DrissionPage 免的是 Selenium 式 `switch_to.frame`，**不是**「父页面直接点 iframe 内元素」。父页面 `tab.ele` 通常找不到 iframe 内控件，必须 `frame = tab.get_frame(loc)` 后在 `frame` 上操作。
 - 切 TAB、导航、重绘、iframe 重建、循环进入下一条记录后，**重新 `get_frame`**，禁止复用旧 `frame` / `ele`。
-- `get_frame` 失败：捕获 `ElementNotFoundError` / 超时 → 按 `poll` 重试；多 locator 回退（`css:iframe[name=…]`、`xpath://iframe[@src*=…]`、`get_frames()` 按 name/url 识别）；耗尽后抛可读 `RuntimeError`（带 `tab.url`）。
+- **已在目标 iframe scope 时不要再次 `enter`**：在 iframe 内再 `get_frame(同名 iframe)` 会空等到 timeout（gd-zbtb 见 [sop-detail-tab-refresh.md](sites/gd-zbtb/sop-detail-tab-refresh.md) **SOP-L**）。CONFIG/引擎可在 `frame enter` 前检测 `scope.name` / `scope.url`，已匹配则跳过 push。
+- `get_frame` 失败：捕获 `ElementNotFoundError` / 超时 → 按 `poll` 重试；多 locator 回退（`css:iframe[name=…]`、`xpath://iframe[@src*=…]`、`get_frames()` 按 name/url 识别）；耗尽后抛可读 `RuntimeError`（带 `tab.url`）。监管网 `trading-info` 宜用短轮询软取（per_attempt 0.15～0.5s），勿单次硬等 15～20s。
 - 列表类元素必须收窄到容器内：`frame.ele('css:div.wrapper ul.list').eles('css:> li')`，禁止在整页高频 `eles('css:li.item')`。
 
 ## 等待

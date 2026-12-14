@@ -51,6 +51,18 @@
         "不生成操作手册",
         "指向 government-service-design"
       ]
+    },
+    {
+      "id": 6,
+      "should_trigger": true,
+      "prompt": "按这份竞赛成果申报书 Word，帮我改写概述、方案、痛点、提效这几栏，数字没有的先空着。",
+      "expected_output": "选用 declaration，填单位表七栏字段，缺数用【 】，不套案例式 report 骨架。",
+      "assertions": [
+        "文档类型是成果申报书 declaration",
+        "不写成摘要/单位介绍/产业价值那种案例报告",
+        "缺数保留占位不编造",
+        "有单位 Word 时按原字体行距填表"
+      ]
     }
   ]
 }

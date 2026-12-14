@@ -52,5 +52,14 @@
 | 点击保存 | 返回列表或出现明确业务结果 |
 | 上传文件 | 当前弹窗可见预期文件名且 loading 消失 |
 | 切换动态记录 | 标题/status/active 正确，旧 payload 不再残留 |
+| 打开日历/下拉/对话框 | 容器 visible + **业务子信号连续稳态**（默认 2 次 poll）后再点内部控件；见 [element-stability-wait.md](element-stability-wait.md) |
+| 日历选日 + 确定 | 目标格可见且可点；确定 visible；输入框回读匹配；面板关闭 |
 
 同一个输入框“仍然非空”不能证明动态记录已经刷新；必须有记录特有的 payload、signature、候选数量或其他业务信号。
+
+## 弹层类步骤（打开 ≠ 可交互）
+
+点击仅负责「触发展开」；**下一步操作前**必须满足 [element-stability-wait.md](element-stability-wait.md)：
+
+- CONFIG：**打开步**带 `verify_locator` + 足够 `verify_attempts` / `verify_poll`；中间加 **wait 子信号**（如年选择器）。
+- 引擎：复合动作（如 `calendar_select_date`）内部实现连续稳态与目标控件轮询，不假设上一步结束即就绪。

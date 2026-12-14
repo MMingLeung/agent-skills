@@ -1,0 +1,50 @@
+{
+  "skill_name": "ipm-regulatory-router",
+  "evals": [
+    {
+      "id": 1,
+      "should_trigger": true,
+      "prompt": "投标文件 OCR 完要进详情页，附件放到脱敏目录，帮我看下怎么改。",
+      "expected_output": "先走 IPM 路由：读 00_index/CURRENT_HANDOFF/02+06，保留 pause，目录名脱敏后投标文件存放，再链 drission-crawler 两段式与 LIVE 卡。",
+      "assertions": [
+        "提到读 dual_announcement 索引与 handoff",
+        "提到 pause 进详情页与脱敏后投标文件存放",
+        "默认不保存提交发布"
+      ]
+    },
+    {
+      "id": 2,
+      "should_trigger": true,
+      "prompt": "监管网 GUI 点这里气泡和门闩要调一下。",
+      "expected_output": "路由到 government-service-design IPM 引导页 + onboarding LIVE。",
+      "assertions": [
+        "指向 government-service-design 或 ipm-gui-onboarding",
+        "提到 LIVE/gui-control-live-gate 或 onboarding 脚本"
+      ]
+    },
+    {
+      "id": 3,
+      "should_trigger": true,
+      "prompt": "IntelligentProcurementManagement 里中标结果配对逻辑改了，怎么收工？",
+      "expected_output": "dev-review-verify ipm 配方卡 LIVE，sync，handoff。",
+      "assertions": [
+        "提到 LIVE 配方卡或 sync",
+        "提到 handoff 或行为变更文档"
+      ]
+    },
+    {
+      "id": 4,
+      "should_trigger": false,
+      "prompt": "帮我做一个紫色渐变的营销落地页。",
+      "expected_output": "不启用本路由。",
+      "assertions": ["不应按监管网九 TAB 路由处理"]
+    },
+    {
+      "id": 5,
+      "should_trigger": false,
+      "prompt": "用 Playwright 写一个无关电商站点的爬虫教程。",
+      "expected_output": "不启用本路由。",
+      "assertions": ["与 IPM/监管网无关则不应触发"]
+    }
+  ]
+}

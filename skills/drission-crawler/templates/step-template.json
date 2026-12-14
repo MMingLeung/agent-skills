@@ -2,6 +2,14 @@
   "step_id": "replace_me",
   "scope": "tab | frame: css:iframe[name='...'] | modal: css:...",
   "wait": {"locator": "css:...", "state": "displayed", "timeout": 30, "poll": 0.5},
+  "stability_after_open": {
+    "comment": "optional; after click opens panel/dropdown/calendar",
+    "panel_locator": "css:...",
+    "signal_locator": "css:...",
+    "stable_reads_required": 2,
+    "timeout": 15,
+    "poll": 0.35
+  },
   "locate": {"locator": "css:...", "visible_only": true, "expected_count": 1},
   "action": {"type": "click | input | select | navigate", "value": null, "clear": true},
   "postcondition": {"type": "readback | state_change | new_tab | list_changed", "locator": "css:...", "expected": "replace_me"},

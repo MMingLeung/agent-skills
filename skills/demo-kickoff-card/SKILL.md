@@ -94,3 +94,9 @@ B. 已压好的【DEMO 开工卡】全文（则校验四块是否齐全，缺的
 ## 调用方式（给人看）
 在 Cursor Agent 输入：`/demo-kickoff-card` 然后贴要点；或 `@demo-kickoff-card` + 要点。
 要直接开 DEMO：贴已填好的开工卡，并写「按开工卡做 DEMO，缺字段标待确认不要猜」。
+
+## 按需深入
+
+| 文件 | 内容 |
+|------|------|
+| [references/ipm-regulatory-ask-defaults.md](references/ipm-regulatory-ask-defaults.md) | 监管网 / IPM 口头需求推荐默认分叉（是否保存、pause 时机、防 OCR） |

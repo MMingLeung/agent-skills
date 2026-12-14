@@ -1,17 +1,18 @@
 ---
 name: dev-review-verify
 description: >-
-  Use when a code, DEMO, file-conversion, GUI, bat, or crawler change needs a
-  closing review and a real LIVE check before anyone calls it done, or when
-  planning how far offline regression (contract tests, DOM fixtures, golden
-  configs) can shrink that LIVE. Triggers: 收尾验收, LIVE 验收, 实跑,
-  review verify, "看起来不对", 交付物验收, 离线回归, 不跑真实环境, 流程卡,
-  多站点回归. Do not use for planning a new feature, or for handoff prose
-  alone (use dev-process-handoff). Passing pytest or sync is not the finish
-  line.
+  Optional LIVE/review playbook only when the user explicitly asks for 收尾验收 /
+  LIVE 验收 / review verify. Do NOT auto-apply after every code edit. The global
+  three-line verify gate (单测/实产物/交付物实跑) and hooks/verify_gate.py
+  follow-up are disabled (2026-11-18). Triggers only on explicit user request:
+  收尾验收, LIVE 验收, review verify. Not for routine coding turns.
+disable-model-invocation: true
 ---
 
-# 开发收尾：强制 REVIEW + **最后 LIVE 验收**
+# 开发收尾：REVIEW + LIVE（仅用户点名时用）
+
+> **2026-11-18**：全局验证门禁追问已关闭（`hooks/verify_gate.py` 的 `ENABLED=False`）。
+> 本技能不再在每次改代码后自动启用；仅当用户明确要求验收/LIVE 时再读本文件。
 
 ✅ 代码、演示、生成的文件、界面或启动脚本改完之后，还要用真实环境打开产物核对，才能说做完。
 
@@ -80,6 +81,7 @@ description: >-
 
 - 进程 `exit 0`、文件非空、`get_text` 有字、pytest 绿、**sync 脚本成功**、探针 JSON/TXT
 - 没打开产物就说「转换成功」「一页搞定」「版式正常」（挤版、裁切只有看页才看得见）
+- GUI 只断言「按钮数量 / tip 非空 / grab 存盘成功」，**没有 Read 主表单裁图**就说「布局正常」（叠字只有看图才看得见）
 - 把静态检查或单元测试写成 LIVE / 实文件验收成功（断言不走真实运行路径）
 - 只在仓库源码目录验证后宣称「交付物已更新可用」（用户常从交付物或总包启动）
 - 「单测绿 + sync 完」就收工。**缺 LIVE = 任务未完成**
@@ -93,12 +95,24 @@ description: >-
 | 改动类型 | LIVE 最低标准 |
 |----------|----------------|
 | 浏览器 / 爬虫 / 公告截图 / 9222 | 真开浏览器（或约定调试口），跑样例项目或样例 URL，产出截图/目录；**Read 关键 PNG**；遵循 `drission-crawler` |
-| GUI / 交付 bat | 在**交付物根**双击或 `cmd /c` 跑 bat；确认窗口/`ready`；遵循 `windows-gui-bat-launcher` |
+| GUI / 交付 bat | 在**交付物根**双击或 `cmd /c` 跑 bat；确认窗口/`ready`；遵循 `windows-gui-bat-launcher`。**凡改控件/布局/QSS，另加下方「GUI 控件门槛」** |
 | PDF / Excel / Word 转换 | 实转样例 → 渲染页图 → **Read 图片**看版式 |
 | 纯库函数且无 IO 副作用 | 仍须用**真实样例输入**跑到输出文件或回读结果。只跑 assert 文案没有经过真实输入输出，不能冒充 LIVE |
 | 有交付包 | LIVE 优先在**交付物路径**（或 sync 后总包）执行，不用「只测仓库源码」代替 |
 
+### GUI 控件门槛（改布局 / 新增控件 / QSS 时硬性）
+
+完整清单：[references/gui-control-live-gate.md](references/gui-control-live-gate.md)。摘要：
+
+1. 每个相关 Tab/页：**整窗截图 + 主表单区裁图**。
+2. **必须用 Read 打开裁图**看像素；只报 `LIVE_OK` / 控件个数非空 ≠ 通过。
+3. 清单不过即 FAIL：叠字、控件重叠、裁切、说明穿进按钮、同组高度不一致、主操作被挤出、固定高度面板把子控件压叠。
+4. 推荐在 `scripts/_tmp_live_*.py` 里做几何断言（如 tip.top ≥ 步骤按钮.bottom），**断言通过后仍要 Read 裁图**。
+5. 未 Read 裁图 → 结论 **未验收完成**；配色遵循 `government-service-design`，叠字/错位按本门槛判。
+
 有交付约定时：先 sync，再在交付物上 LIVE（与「LIVE 在最后」一致：sync 在 LIVE 前）。
+
+GUI/交付 bat 改完且用户需要点看窗口时：sync + LIVE 后按 `delivery-gui-open` **代开交付 bat**，不要让用户自己进资源管理器找 `启动程序.bat`。
 
 ## 必做清单（按产物类型）
 
@@ -122,7 +136,8 @@ description: >-
 ### C. GUI / bat
 
 1. 遵循 `windows-gui-bat-launcher` 做 LIVE（交付物根）。
-2. 必要时截图或描述实际窗口状态。「import 成功」看不到窗口是否起来。
+2. 确认窗口/`ready` 起来。「import 成功」看不到窗口是否起来。
+3. **改了控件、布局、Tab 内容或 QSS** → 必须再过 [gui-control-live-gate.md](references/gui-control-live-gate.md)：裁主表单区 → **Read 图** → 清单 1–8；不得以脚本 exit 0 或「引导条文案非空」收口。
 
 ### D. 浏览器 / 爬虫 LIVE
 
@@ -143,6 +158,7 @@ description: >-
    ```
 
    退出码 0 且打印 `RESOURCE_CHECK_OK` 才算过；`FAIL` 列出缺的资源和引用它的文件。忽略项必须写原因（只用于「随目录整拷、入口从不调用」的模块）。项目若已把检查接入 sync，跑 sync 即可。
+   **RegulatoryAutoEntry**：新增 `scripts/*.py` 且被 GUI/engine `import` 时，必须先写入 `delivery/sync_manifest.yaml` 再 sync；`sync_delivery.py` 会校验交付包内 `scripts/xxx.py` 是否齐全（漏登会 `ModuleNotFoundError`）。见本机 `references/projects/ipm/delivery.md`「scripts 同步清单」。
 4. **在交付物路径 LIVE**（至少一项与本次改动相关）——这是验收，不是可选冒烟。
 5. **不合格**：先修源码 → 再 sync → 再 LIVE；不得带着「源码已过、交付物未测」收工。
 

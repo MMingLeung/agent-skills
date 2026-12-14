@@ -88,3 +88,7 @@ mark_gui_ready("tool_hub")  # 与 bat 中 READY 名一致
 ## 与仓库约定
 
 项目若有 `AGENTS.md` / 交付 sync：bat 与 `mark_gui_ready` 由 sync 生成；改完必须 LIVE 跑 bat，再更新 handoff。
+
+## 收工后替用户打开窗口
+
+用户不应自己进资源管理器找交付 bat。GUI/sync 收工后按全局技能 `delivery-gui-open`：读本机 `launchers.json`，用 `scripts/open_delivery_gui.py`（或 `cmd /c start "" "<bat>"`）弹出交付 GUI。新项目只往注册表加路径。

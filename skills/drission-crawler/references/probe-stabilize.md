@@ -133,4 +133,5 @@ body 可见文本长度（innerText，不是整页 HTML）
 | [ready-signals.md](ready-signals.md) | 三层就绪、假 loading、多 TAB 内容信号 |
 | [iframe-vue-react.md](iframe-vue-react.md) | 框架输入与重绘 |
 | [step-contract.md](step-contract.md) | 单步等待→定位→动作→后置 |
+| [element-stability-wait.md](element-stability-wait.md) | 日历/下拉/对话框：visible 后的连续稳态 poll |
 | `sites/<站点>/` | 该站具体 selector 与 SOP |

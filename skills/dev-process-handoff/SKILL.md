@@ -76,3 +76,5 @@ description: >-
 - [ ] 未擅自保存/提交/发布表单或生产配置
 - [ ] 无既有 handoff 时已确认路径或已跳过（纯格式/纯测试）
 ```
+
+监管网 / IPM 额外五项见 [references/ipm-checklist.md](references/ipm-checklist.md)。

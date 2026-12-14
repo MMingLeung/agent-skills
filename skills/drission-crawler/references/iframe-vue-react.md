@@ -4,11 +4,13 @@
 
 ```text
 确认外层页面状态
-→ 等待目标 iframe 出现/loaded
-→ frame = tab.get_frame(loc)
+→ 等待 iframe 元素 present/visible，或（更推荐）等待 iframe 内业务字段 visible
+→ 若当前 scope 已是目标 iframe → 不要再次 get_frame/enter
+→ 否则 frame = tab.get_frame(loc)（短 poll 软取）
 → 在 frame 上重新获取根容器和关键元素
 ```
 
+- **慎用 `wait state=loaded` on iframe 元素**：常等价于等 iframe 内整页资源，体感动辄 10s+；业务就绪应用 iframe 内表单/列表信号（gd-zbtb **SOP-L**）。
 - 不能因为 URL 或 hash 没变就认为页面完成切换。
 - 父页面 `tab.ele` 通常找不到 iframe 内业务控件；DrissionPage 免的是 `switch_to.frame`，不是「不用取 frame」。
 - 切页、导航、iframe 重建后必须重新 `get_frame`，见 [drissionpage-adapter.md](drissionpage-adapter.md)「作用域」。

@@ -52,6 +52,7 @@ description: >-
 禁止：
 
 - 用固定 `sleep` 代替业务后置条件；
+- 弹层/日历/下拉仅「容器 visible 一次」就点内部控件（须连续稳态 poll，见 [element-stability-wait.md](references/element-stability-wait.md)）；
 - 只找到元素就认为点击或输入成功；
 - 输入后不重新定位回读 `value`；
 - 重绘、切页、切 iframe、新 TAB 后复用旧 `tab` / `frame` / `ele`；
@@ -78,6 +79,7 @@ description: >-
 | 任务类型 | 读 |
 | --- | --- |
 | 任何点击/输入/导航 | [step-contract.md](references/step-contract.md)、[drissionpage-adapter.md](references/drissionpage-adapter.md)、[retry-cancel-poll.md](references/retry-cancel-poll.md) |
+| 打开日历/下拉/对话框后下一步太快失败 | [element-stability-wait.md](references/element-stability-wait.md)（连续稳态 poll + CONFIG 拆步） |
 | 新站摸索 / 录制不稳 / 截到空壳 / SPA 填了不搜 | 再加 [probe-stabilize.md](references/probe-stabilize.md)（跨站「探针→稳态」方法） |
 | iframe、Vue/React 表单、动态列表、重绘 | 再加 [iframe-vue-react.md](references/iframe-vue-react.md) |
 | 多 TAB / 侧栏卡片 / 右侧表单 / loading 判定 / 多条记录循环 | 再加 [ready-signals.md](references/ready-signals.md) |
@@ -92,7 +94,7 @@ description: >-
 
 | 代号 | 站点 | 触发线索（URL / iframe / 业务词） | 入口 |
 | --- | --- | --- | --- |
-| `gd-zbtb` | 广东省招标投标监管网 | 监管网、`gdzbtb`、`iframe[name=trading-info]`、`platform-detail`、节点发布情况、项目台账登记、招标项目信息、中标候选人、合同公示、`gmd-spin` | [locator.md](references/sites/gd-zbtb/locator.md) → 症状速查与 SOP-A～K 见 [sop-detail-tab-refresh.md](references/sites/gd-zbtb/sop-detail-tab-refresh.md) |
+| `gd-zbtb` | 广东省招标投标监管网 | 监管网、`gdzbtb`、`iframe[name=trading-info]`、`platform-detail`、节点发布情况、项目台账登记、招标项目信息、中标候选人、合同公示、投标文件、`gmd-spin` | [locator.md](references/sites/gd-zbtb/locator.md) → 症状速查与 SOP-A～K 见 [sop-detail-tab-refresh.md](references/sites/gd-zbtb/sop-detail-tab-refresh.md)；两段式/软失败见 [two-stage-entry.md](references/sites/gd-zbtb/two-stage-entry.md) |
 
 新站点按 [templates/site-pack-template.md](templates/site-pack-template.md) 建包，并在此表和 [sites/README.md](references/sites/README.md) 各加一行；站点选择器、UI 库 class、业务 TAB 名不要写回通用文件。
 
@@ -113,8 +115,11 @@ description: >-
 | 详情入口侧栏长期「…招标文件」导致落地超时 | SOP-H（入口只等 TAB + 侧栏稳定；业务字段以目标 TAB 右侧表单为准） |
 | 只需台账登记表却在遍历全部 TAB | SOP-J（列表 √× + 仅合同 TAB） |
 | 同一单位多标段配错 / 核对弹窗大量「中标人名称不一致」 | [locator.md](references/sites/gd-zbtb/locator.md)「中标候选人表」：隐藏标段列表不得按下标挂行 |
+| 「进列表/录入前 iframe」单步卡很久、trading-info 已在内 | SOP-L（禁止重复 enter；禁止 iframe `wait loaded`） |
+| 打开合同签署时间/日历后选日失败、步骤 161–163 过快 | **SOP-M**（gmd-calendar 稳态）；通用见 [element-stability-wait.md](references/element-stability-wait.md) |
+| 投标文件：附件清单 skip 后勾选标段报缺变量；联合体/标段对不上；防 OCR 后未进页 | [two-stage-entry.md](references/sites/gd-zbtb/two-stage-entry.md) |
 
-SOP-A～K 一览：A iframe 重取 · B 只采实际 TAB · C 切 TAB 内容信号 · D 侧栏 locator · E 列表 vs 详情 · F handoff 二次连接 · G 9222 验收 · H 三层就绪 · I 每轮重取 iframe · J 台账轻量采集 · K 假 loading。
+SOP-A～M 一览：A iframe 重取 · B 只采实际 TAB · C 切 TAB 内容信号 · D 侧栏 locator · E 列表 vs 详情 · F handoff 二次连接 · G 9222 验收 · H 三层就绪 · I 每轮重取 iframe · J 台账轻量采集 · K 假 loading · **L trading-info 重复 enter / loaded** · **M 弹层/日历连续稳态**。
 
 ## 高频失败速查（通用）
 
@@ -128,6 +133,8 @@ SOP-A～K 一览：A iframe 重取 · B 只采实际 TAB · C 切 TAB 内容信�
 | 切 TAB/记录后采到上一条数据 | 只等了激活态，没等内容信号 → ready-signals |
 | 已渲染仍报 loading 空等 | loading 容器壳 ≠ 真转圈 → ready-signals「假 loading」 |
 | 第 N 轮搜索框空 / 列表未过滤 | 复用上一轮 frame → ready-signals「每轮重取」 |
+| iframe 步骤「成功」但耗时 8～15s+ | 已在 iframe 内重复 enter，或 `wait loaded` → gd-zbtb **SOP-L** |
+| 上步打开面板成功、下步立刻找不到/点不中 | 只等了 visible 一次 → [element-stability-wait.md](references/element-stability-wait.md)；监管网日历 → **SOP-M** |
 | 点击后新窗口找不到 | 用 `browser.wait.new_tab` 或 `ele.click.for_new_tab` 并按 URL 选 tab → adapter「多 TAB」 |
 | 9222 刚连上就报错 | 与上一连接竞态、选错 tab → live-browser-9222 |
 | 批量里某条被「已完成，跳过」 | 检查点主键撞车（如只按代码，同码多行）→ 下节「人在环批处理」 |

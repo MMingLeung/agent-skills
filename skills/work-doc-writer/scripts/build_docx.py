@@ -27,8 +27,9 @@ PROFILES = {
     "manual": {"margins": (2.54, 2.54, 3.17, 3.17), "cover": True, "toc": True, "page_number": False, "img_w": 14.5, "img_h": 20.0},
     "spec": {"margins": (2.54, 2.54, 3.17, 3.17), "cover": True, "toc": True, "page_number": False, "img_w": 14.5, "img_h": 20.0},
     "report": {"margins": (2.6, 2.6, 2.8, 2.6), "cover": False, "toc": False, "page_number": True, "img_w": 15.5, "img_h": 21.0},
+    "copy": {"margins": (2.54, 2.54, 3.17, 3.17), "cover": False, "toc": False, "page_number": False, "img_w": 14.5, "img_h": 20.0},
 }
-DOC_TYPE_DEFAULT = {"manual": "操作手册", "spec": "说明书", "report": ""}
+DOC_TYPE_DEFAULT = {"manual": "操作手册", "spec": "说明书", "report": "", "copy": "界面文案"}
 
 BODY_FONT = "仿宋_GB2312"
 TITLE_FONT = "方正小标宋简体"
@@ -230,14 +231,16 @@ def add_cover(doc, meta, profile):
     page_break(doc)
 
 
-def add_toc(doc):
+def add_toc(doc, levels: str = "1-3"):
+    # levels 形如 "1-2" / "1-3"：只进目录的大纲级别范围（YAML toc_levels 可改）
+    span = str(levels or "1-3").strip() or "1-3"
     p = doc.add_paragraph()
     no_indent(p)
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run_font(p.add_run("目  录"), "黑体", SZ_BODY)
     p = doc.add_paragraph()
     no_indent(p)
-    add_field(p, 'TOC \\o "1-3" \\h \\z \\u', "（目录未更新：在 Word 中右键此处 → 更新域）")
+    add_field(p, f'TOC \\o "{span}" \\h \\z \\u', "（目录未更新：在 Word 中右键此处 → 更新域）")
     page_break(doc)
 
 
@@ -272,8 +275,8 @@ def add_image(doc, path, caption, prof):
         doc.add_paragraph(caption, style="Caption")
 
 
-def add_table(doc, rows, caption=None, width_cm=None):
-    if caption:
+def add_table(doc, rows, caption=None, width_cm=None, caption_below=False):
+    if caption and not caption_below:
         cp = doc.add_paragraph(caption, style="Caption")
         cp.paragraph_format.keep_with_next = True
         cp.paragraph_format.space_before = Pt(6)
@@ -295,6 +298,10 @@ def add_table(doc, rows, caption=None, width_cm=None):
             if i == 0:
                 for r in p.runs:
                     r.bold = True
+    if caption and caption_below:
+        cp = doc.add_paragraph(caption, style="Caption")
+        cp.paragraph_format.space_before = Pt(6)
+        cp.paragraph_format.space_after = Pt(6)
     return t
 
 
@@ -319,7 +326,7 @@ def split_row(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
-def render_body(doc, body, base_dir, prof, errors):
+def render_body(doc, body, base_dir, prof, errors, *, table_caption_below=False):
     lines = body.splitlines()
     i = 0
     pending_caption = None
@@ -340,7 +347,7 @@ def render_body(doc, body, base_dir, prof, errors):
                 rows.append(split_row(lines[i]))
                 i += 1
             rows = [r for r in rows if not all(re.fullmatch(r":?-{2,}:?", c) for c in r if c)]
-            add_table(doc, rows, caption=pending_caption)
+            add_table(doc, rows, caption=pending_caption, caption_below=table_caption_below)
             pending_caption = None
             continue
         if pending_caption:
@@ -394,9 +401,16 @@ def build(src, out):
         add_title_lines(doc, title if isinstance(title, list) else [title])
         no_indent(doc.add_paragraph())
     if prof["toc"] and meta.get("toc", True):
-        add_toc(doc)
+        add_toc(doc, levels=str(meta.get("toc_levels") or "1-3"))
     errors = []
-    render_body(doc, body, src.parent, prof, errors)
+    render_body(
+        doc,
+        body,
+        src.parent,
+        prof,
+        errors,
+        table_caption_below=bool(meta.get("table_caption_below")),
+    )
     if prof["page_number"]:
         add_page_number(doc)
     if errors:

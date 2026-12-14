@@ -20,6 +20,8 @@
 | **详情落地 20s 超时** | 入口 TAB 侧栏长期「…招标文件」，强行等项目名首卡 | **SOP-H**：入口只等 TAB+侧栏稳定；目标字段在**目标 TAB 表单**判定 |
 | **合同截图表单已出仍等满 25s「loading」** | `gmd-spin-nested-loading` 常驻且 `displayed=true` | **SOP-K**：只认 `gmd-spin-spinning` / 可见 `el-loading-mask` |
 | **合同截图过早（空白）** | 只等 TAB/侧栏，不等右侧只读表单 | **SOP-H**：`el-form-item` / 业务 label 可见后再 `captureScreenshot` |
+| **「进列表/录入前 iframe」单步卡 8～15s+** | 已在 `trading-info` 内又 `frame enter`，或在 iframe 上 `wait loaded` | **SOP-L**（重复 enter + loaded 陷阱） |
+| **合同签署时间：打开日历成功、选日失败/过快** | 面板 visible 但年月/日期格未稳 | **SOP-M** + [element-stability-wait.md](../../element-stability-wait.md) |
 
 ## SOP-A：DrissionPage 与 iframe（澄清）
 
@@ -37,6 +39,8 @@ frame = tab.get_frame(locator)   # 或遍历 get_frames 按 name/url 识别
 2. 过滤 `NoneElement` 假成功；
 3. 多 locator：`css:iframe[name=…]`、`xpath://iframe[@name=…]`、`get_frames()` 回退；
 4. 超时再抛**可读** `RuntimeError`（带 tab_url），不要把原始 CDP 异常直接当业务结论。
+
+**与 SOP-L 的关系**：SOP-A 解决「何时重取 frame」；SOP-L 解决「**不要**在已是 `trading-info` scope 时再次 `enter`」以及「不要用 iframe `loaded` 代替业务就绪」。
 
 ## SOP-B：只采「实际存在」的 TAB
 
@@ -219,3 +223,59 @@ len(frame.eles("css:.gmd-spin-spinning"))
 len(frame.eles("css:.el-form-item"))
 # nested-loading 常为 2 且 displayed=true，但 form-item 已有 30+
 ```
+
+## SOP-L：trading-info 重复 `enter` 与 `wait loaded`（发布信息 / 项目合同 CONFIG）
+
+9222 实修（2026-10）：GUI 项目合同、发布信息列表等 CONFIG 里「等待/进入 trading-info iframe」步骤体感动辄十几秒，日志仍显示成功。
+
+| 现象 | 根因 |
+| --- | --- |
+| 步骤名含「进列表 iframe」「录入前：进入… iframe」很慢 | **scope 已在 `trading-info`**，再 `tab.get_frame(trading-info)` 会在 iframe **内部**找子 iframe，直到 `timeout` |
+| `wait` + `locator=iframe[name=trading-info]` + `state=loaded` 很慢 | `loaded` / `eles_loaded` 等 iframe **内整页资源**，不是「可以点列表/填表单」 |
+| `wait loaded` 与 `frame enter` 连写两步 | 双重等待，且第二步仍可能重复 enter |
+| 搜索项目后立刻「进列表 iframe」卡顿 | 搜索段 CONFIG **截断在列表 iframe 内**（已 `enter trading-info`），下一步不应再 blind enter |
+
+### 硬规则
+
+1. **就绪以层 3 业务信号为准**（SOP-H）：例如 `2C61.bidSectionName` 可见、列表 `input[placeholder='请输入招标项目名称']` 可见；**禁止**用 iframe `loaded` 作为唯一就绪。
+2. **`get_frame(trading-info)` 用短轮询软取**：多 locator + `get_frames()` 回退；单次探测 ~0.15～0.5s，外层 `poll` 0.25s；CONFIG 上对该步 `retry=1`、`timeout≤10`、关闭 `refresh_before_final_retry`。
+3. **已在 trading-info 时禁止重复 push frame**：实现上在 `frame enter` 前判断当前 scope 的 `name`/`url`（`name==trading-info` 或 url 含 `trading-info` / `/ygp/`）→ **跳过 enter**，只保留当前 scope。
+4. **推荐 CONFIG 片段**（列表已在 iframe / 每标 try_steps 录入前恢复）：
+
+```text
+optional wait 业务字段 visible（≈3s，on_error=continue）   # 已在表单则后面 enter 可跳过
+frame enter trading-info（skip_if_already_in_trading_info，timeout≈8，retry=1）
+wait 业务字段 visible（≈8s，retry=1）                     # 真正可填表
+```
+
+5. **禁止**：`wait loaded(iframe)` → `frame enter(iframe)` 叠在同一流程节点；旧 CONFIG 生成器须 `_apply_fast_trading_frame_tuning`：`loaded`→`visible`、压 timeout/retry。
+
+### 与 SOP-I 的边界
+
+- **SOP-I**：多项目循环、详情↔列表，scope **可能过期**，每轮从 **tab 根**软重取 frame。
+- **SOP-L**：**同一段流程内** scope 仍合法、已在 trading-info，**不要**再 enter；过期时才回到 SOP-I + 从 tab enter。
+
+### 验收（9222）
+
+- 已在合同表单时：「录入前 enter iframe」步骤 `duration_ms` 应 **≪1s**（跳过或仅 poll 业务字段）。
+- 日志可见「已在 trading-info iframe，跳过重复 enter」类说明（若引擎实现）。
+- 改 CONFIG/引擎后须 **重新生成 JSON** 再跑；只改 Python 不 regenerate 仍跑旧 `loaded`+`retry=3`。
+
+## SOP-M：gmd-calendar 打开后连续稳态再选日（项目合同等）
+
+9222 实修（2026-10）：步骤「打开合同签署时间」成功，紧接「选择合同签署日期」失败或点空——根因是 **`.gmd-calendar-body` 已 visible 但年/月/日格尚未可交互**。
+
+### 硬规则
+
+1. 通用协议见 [element-stability-wait.md](../../element-stability-wait.md)（连续 **2 次** poll 读到相同年月子信号）。
+2. **CONFIG 三段**（`2C61.contractSignTime` 容器内）：
+   - `click` 输入框 → `verify_locator` = `.gmd-calendar-body`，`verify_attempts` ≥ 8，`verify_poll` ≈ 0.35；
+   - `wait` `.gmd-calendar-year-select` visible；
+   - `calendar_select_date`（引擎内：面板双读年月、目标 `td[title]` 轮询、确定 visible 再点、输入框回读）。
+3. **禁止**：打开与选日合并为一步；禁止 `find_one` 面板后立刻点日期格。
+4. 改生成器/引擎后 **重新生成项目合同 CONFIG** 再跑 GUI。
+
+### 验收（9222）
+
+- 脚本：`IntelligentProcurementManagement/scripts/_tmp_live_project_contract_sign_date_9222.py`（需已在录入页）。
+- 产物：`output/_live_project_contract_sign_date_9222/live_result.json`，`LIVE_OK` + 输入框回读含目标日期前缀。
