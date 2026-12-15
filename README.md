@@ -41,6 +41,7 @@ Copy-Item -Recurse skills\<name> $HOME\.cursor\skills\<name>
 
 | 场景 | 技能 | 常用说法 |
 | --- | --- | --- |
+| 按 ForWork 个人约定开聊与收口 | [`forwork-mode`](skills/forwork-mode/) | 「/forwork-mode」「这轮收口。」 |
 | 监管网 / IPM 九 TAB 先定路由再动手 | [`ipm-regulatory-router`](skills/ipm-regulatory-router/) | 「先走监管网总台，再叠领域技能。」 |
 | 动手开发前先把口头需求整理清楚 | [`demo-kickoff-card`](skills/demo-kickoff-card/) | 「先整理成一页，暂不写代码。」 |
 | 按步骤操作浏览器页面并回读结果 | [`drission-crawler`](skills/drission-crawler/) | 「用浏览器把列表抓下来。」 |
@@ -55,6 +56,7 @@ Copy-Item -Recurse skills\<name> $HOME\.cursor\skills\<name>
 
 | 技能 | 作用 |
 | --- | --- |
+| [`forwork-mode`](skills/forwork-mode/) | 个人操作约定：短中文回复、可点击本地路径、未点名不 commit/PR；功能收口时跑项目 verify / 条件触发 correct·reflect。 |
 | [`ipm-regulatory-router`](skills/ipm-regulatory-router/) | 监管网 / IPM 九 TAB 总台路由：读哪份专题、叠哪个领域 Skill、跑哪张 LIVE、是否 sync；含 CONFIG 短契约。 |
 | [`demo-kickoff-card`](skills/demo-kickoff-card/) | 需求整理卡：动手开发前，将口头需求整理为「背景、输入输出、决策与禁止事项、成功标准」四块内容的一页清单。 |
 | [`drission-crawler`](skills/drission-crawler/) | 基于 DrissionPage 编排真实浏览器操作：等待页面稳定、定位与点击、回读结果；失败时保留证据。含广东省招标投标监管网（gd-zbtb）规则包。 |
