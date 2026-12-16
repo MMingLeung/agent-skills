@@ -1,8 +1,8 @@
 ---
 name: forwork-mode
 description: >-
-  Work in ForWork's style: /forwork-mode, feature closeout (verify maintain +
-  conditional correct/reflect/no-prose), short Chinese replies with clickable
+  Work in ForWork's style: /forwork-mode, feature closeout (verify then
+  reflect→correct→no-prose in that order), short Chinese replies with clickable
   file links, no commit/PR unless asked. Use when the user says forwork-mode or
   wants agents to follow ForWork conventions.
 disable-model-invocation: true
@@ -22,11 +22,14 @@ Personal operating rules for agents. Reference other skills by path. Do not past
 
 When the user says the feature or fix is done, or asks to 收口, do this and stop:
 
-1. Touch the matching project `verify-*` skill under `.cursor/skills/`. Run its doctor, then the related LIVE helpers. If the map drifted, run `/maintain-verification-skill` on that skill. Run `/create-verification-skill` only for a **new** user-facing surface with no verify skill yet.
-2. If this round left a **repeatable** pit (same class twice or already corrected once), propose `/correct` with a runnable check first. Run `/reflect` and list Accepted / Rejected / Backlog. **Do not edit skills until the human approves.**
-3. Run `/no-prose` only when agent-facing docs grew duplicate rule tables next to checks that already enforce them.
+1. **Verify.** Touch the matching project `verify-*` under `.cursor/skills/`. Run doctor, then related LIVE helpers. If the map drifted, `/maintain-verification-skill`. `/create-verification-skill` only for a **new** surface with no verify skill yet.
+2. **Pit hardening order (fixed):** if this round left a repeatable pit, or agent docs grew duplicate rule tables next to checks, run in this order only:
+   1. `/reflect` — list Accepted / Rejected / Backlog. **Do not edit skills until the human approves.**
+   2. `/correct` — after approval, encode Accepted items as runnable checks (or types/structure). Prove FAIL on a real past mistake, then PASS.
+   3. `/no-prose` — after the checks exist, delete prose that only restates those checks. Skip if nothing duplicate grew.
+3. Do not run `/correct` before `/reflect` approval. Do not run `/no-prose` before the matching `/correct` checks exist (or already existed).
 
-Done bar for closeout: LIVE_OK (or named invariants OK), evidence files still on disk, reflect list waiting if step 2 fired.
+Done bar: LIVE_OK (or named invariants OK), evidence still on disk; if step 2 fired, reflect list was approved and correct/no-prose finished as applicable.
 
 Point at repo skills when present, for example:
 
